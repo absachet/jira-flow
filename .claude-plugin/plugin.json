@@ -1,0 +1,10 @@
+{
+  "name": "jira-flow",
+  "version": "0.1.0",
+  "description": "Automatiza o fluxo Jira → branch → commit → code review → PR para o projeto ISA 2.0 (ADA). Integra MCP Atlassian, gh CLI e o plugin optimus-claude.",
+  "author": {
+    "name": "absachet"
+  },
+  "license": "MIT",
+  "keywords": ["jira", "atlassian", "github", "pr", "workflow", "ada", "isa"]
+}

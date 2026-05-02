@@ -1,0 +1,16 @@
+{
+  "name": "jira-flow",
+  "owner": {
+    "name": "absachet"
+  },
+  "metadata": {
+    "description": "Automatiza o fluxo Jira → branch → commit → code review → PR para o projeto ISA 2.0 (ADA)."
+  },
+  "plugins": [
+    {
+      "name": "jira-flow",
+      "source": "./",
+      "description": "Skills: next-task, commit, code-review (wrapper optimus), pr."
+    }
+  ]
+}
