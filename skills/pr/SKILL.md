@@ -163,24 +163,71 @@ Se o `gh pr create` falhar:
 
 ## Passo 9: Comentar no ticket Jira
 
-Use `mcp__atlassian__addCommentToJiraIssue`:
+**Importante:** o MCP **não** converte texto puro em link clicável nem em menção real. Use `contentFormat: "adf"` com nós ADF apropriados.
+
+### 9.1: Resolver `accountId` do reviewer (se houver)
+
+Se houver `<reviewer>`, tentar:
+
+```
+mcp__atlassian__lookupJiraAccountId(cloudId, searchString=<reviewer>)
+```
+
+- Se retornar **exatamente 1** match → guardar `<accountId>` e `<displayName>` para usar em nó `mention`.
+- Se retornar **0 ou múltiplos** → não há menção real; cai para texto `@<reviewer>` (sem notificar). Continuar.
+
+### 9.2: Montar e enviar o comentário
+
+Use `mcp__atlassian__addCommentToJiraIssue` com:
 - `cloudId`: do passo 3
 - `issueIdOrKey`: `<ticket-id>`
-- `commentBody`:
+- `contentFormat`: `"adf"`
+- `commentBody`: JSON ADF stringificado (veja abaixo)
 
-Se houver reviewer:
-```
-PR aberto para revisão: <URL-do-PR>
+**Sem reviewer** — `commentBody`:
 
-Reviewer: @<reviewer>
+```json
+{
+  "type": "doc",
+  "version": 1,
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "PR aberto: " },
+        { "type": "text", "text": "<URL-do-PR>", "marks": [{ "type": "link", "attrs": { "href": "<URL-do-PR>" } }] }
+      ]
+    }
+  ]
+}
 ```
 
-Se não houver reviewer:
-```
-PR aberto: <URL-do-PR>
+**Com reviewer e `<accountId>` resolvido** — `commentBody`:
+
+```json
+{
+  "type": "doc",
+  "version": 1,
+  "content": [
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "PR aberto para revisão: " },
+        { "type": "text", "text": "<URL-do-PR>", "marks": [{ "type": "link", "attrs": { "href": "<URL-do-PR>" } }] }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "type": "text", "text": "Reviewer: " },
+        { "type": "mention", "attrs": { "id": "<accountId>", "text": "@<displayName>" } }
+      ]
+    }
+  ]
+}
 ```
 
-(O MCP aceita texto simples; ele converte para ADF internamente.)
+**Com reviewer mas SEM `accountId`** (lookup falhou ou ambíguo) — usar a mesma estrutura acima, mas trocando o nó `mention` por `{ "type": "text", "text": "@<reviewer>" }`. Avisar no resumo final (Passo 11) que a menção ficou só como texto.
 
 Se o comentário falhar, reportar mas não abortar — o PR já foi criado.
 
